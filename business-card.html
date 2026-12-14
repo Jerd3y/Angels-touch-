@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angels Touch — Business Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#e8e0d6; display:flex; align-items:center; justify-content:center; min-height:100vh; font-family:'Manrope',sans-serif; }
+  /* Exact business-card size: 3.5 x 2 in */
+  .card {
+    width:3.5in; height:2in; background:#F7F3EF; color:#996836;
+    position:relative; overflow:hidden; display:flex;
+    box-shadow:0 18px 50px rgba(80,55,25,.25);
+  }
+  @media print { body{background:#fff} .card{box-shadow:none} @page{size:3.5in 2in;margin:0} }
+
+  /* LEFT — logo */
+  .left { width:44%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-left:.12in; position:relative; }
+  .halo {
+    position:absolute; top:.18in; left:50%; transform:translateX(-50%);
+    width:1.55in; height:.55in; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(232,200,138,.75) 0%, rgba(232,200,138,.28) 55%, rgba(232,200,138,0) 75%);
+  }
+  .script-wrap { position:relative; transform:rotate(-4deg); line-height:.92; }
+  .flourish { position:absolute; left:-.2in; top:.08in; width:.24in; height:.38in; color:#996836; }
+  .script {
+    font-family:'Great Vibes',cursive; font-weight:400; color:#996836;
+    text-shadow:1.5px 2px 0 rgba(70,45,18,.28);
+  }
+  .script.angels { font-size:44pt; display:block; }
+  .script.touch { font-size:38pt; display:block; margin-left:.35in; }
+  .tagline {
+    margin-top:.16in; font-size:7.5pt; font-weight:600; letter-spacing:.32em;
+    text-transform:uppercase; color:#996836; white-space:nowrap;
+  }
+
+  /* Divider — thin vertical line, slightly left of center */
+  .divider { width:1px; background:#996836; opacity:.65; margin:.32in 0; flex:none; }
+
+  /* RIGHT — contact */
+  .right { flex:1; display:flex; flex-direction:column; justify-content:center; padding-left:.22in; }
+  .name { font-size:14.5pt; font-weight:800; color:#996836; letter-spacing:.01em; line-height:1.08; }
+  .role { font-size:11pt; font-weight:300; color:#996836; margin-top:2px; letter-spacing:.06em; }
+  .contacts { margin-top:.13in; display:flex; flex-direction:column; gap:5.5px; }
+  .row { display:flex; align-items:center; gap:7px; font-size:8.2pt; font-weight:300; color:#996836; white-space:nowrap; }
+  .icon {
+    width:15px; height:15px; flex:none; border:1.2px solid #996836; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; color:#996836;
+  }
+  .icon svg { width:9px; height:9px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <section class="left">
+      <div class="halo"></div>
+      <div class="script-wrap">
+        <svg class="flourish" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 3 C12 10, 5 13, 5 21 a7 7 0 0 0 14 0 C19 13, 12 10, 12 3 Z"/>
+          <path d="M12 30 C12 24, 9 22, 9 19 M12 30 C12 24, 15 22, 15 19"/>
+        </svg>
+        <span class="script angels">Angels</span>
+        <span class="script touch">Touch</span>
+      </div>
+      <div class="tagline">Artisan Candle Shop</div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="right">
+      <div class="name">Liezl D. Olimpiada</div>
+      <div class="role">CEO</div>
+      <div class="contacts">
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></span>
+          <span>+63967-2690-020</span>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+          <span>Delacruzliezl367@gmail.com</span>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <span>Lipa, Batangas</span>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <span>Angels Touch Artisan Candle</span>
+        </div>
+        <div class="row">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.6v3H11v7h2.5z"/></svg></span>
+          <span>Angels Touch Artisan Candle</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

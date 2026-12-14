@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640" role="img" aria-label="Angel's Touch category — ceramic mugs">
+  <defs>
+    <linearGradient id="bgcatm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FBF5F2"/>
+    </linearGradient>
+    <linearGradient id="bodycatm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#DDBAB6"/>
+      <stop offset="0.28" stop-color="#F7E3E1"/>
+      <stop offset="0.72" stop-color="#F7E3E1"/>
+      <stop offset="1" stop-color="#DDBAB6"/>
+    </linearGradient>
+    <filter id="softcatm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <clipPath id="clipcatm">
+      <path d="M214 236 L228 466 Q230 500 266 500 L374 500 Q410 500 412 466 L426 236 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="640" height="640" fill="url(#bgcatm)"/>
+  <g filter="url(#softcatm)" opacity="0.7">
+    <circle cx="150" cy="140" r="100" fill="#F0DEDB"/>
+    <circle cx="510" cy="180" r="130" fill="#E3EAE0"/>
+    <circle cx="320" cy="570" r="120" fill="#EEDFCB"/>
+  </g>
+  <ellipse cx="320" cy="516" rx="170" ry="24" fill="#8B6B54" opacity="0.15"/>
+  <g stroke="#8B6B54" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.3">
+    <path d="M292 182 c-16 -22 14 -34 2 -58"/>
+    <path d="M332 170 c-16 -24 16 -36 4 -62"/>
+    <path d="M370 182 c-16 -22 14 -34 2 -58"/>
+  </g>
+  <path d="M436 322 C522 316 530 452 436 452" fill="none" stroke="#DDBAB6" stroke-width="30" stroke-linecap="round"/>
+  <path d="M436 322 C514 318 522 448 436 448" fill="none" stroke="#F7E3E1" stroke-width="15" stroke-linecap="round"/>
+  <path d="M214 236 L228 466 Q230 500 266 500 L374 500 Q410 500 412 466 L426 236 Z" fill="url(#bodycatm)"/>
+  <ellipse cx="320" cy="236" rx="106" ry="22" fill="#F0D4D1"/>
+  <ellipse cx="320" cy="238" rx="92" ry="16" fill="#6B4B39"/>
+  <ellipse cx="320" cy="243" rx="74" ry="10" fill="#FFFFFF" opacity="0.16"/>
+  <path d="M240 270 L250 450" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.22"/>
+  <g clip-path="url(#clipcatm)">
+    <g>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(0 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(45 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(90 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(135 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(180 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(225 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(270 320 380)"/>
+      <ellipse cx="320" cy="334" rx="16" ry="32" fill="#FFFDF8" stroke="#B07A72" stroke-width="3.5" transform="rotate(315 320 380)"/>
+      <circle cx="320" cy="380" r="25" fill="#E0A98F" stroke="#B07A72" stroke-width="3.5"/>
+      <path d="M320 408 v46" stroke="#7E9B6E" stroke-width="6" stroke-linecap="round"/>
+      <path d="M320 434 q-26 -6 -34 -26 q26 2 34 26 Z" fill="#A8BE96" stroke="#7E9B6E" stroke-width="3"/>
+      <path d="M320 446 q26 -6 34 -26 q-26 2 -34 26 Z" fill="#A8BE96" stroke="#7E9B6E" stroke-width="3"/>
+    </g>
+  </g>
+  <text x="320" y="580" font-family="Georgia,serif" font-size="36" fill="#263B50" text-anchor="middle">Ceramic Mugs</text>
+</svg>

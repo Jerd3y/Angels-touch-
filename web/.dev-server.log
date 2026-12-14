@@ -1,0 +1,57 @@
+
+> angels-touch@1.0.0 dev
+> next dev -p 3000 -H 127.0.0.1
+
+   ▲ Next.js 15.5.29
+   - Local:        http://127.0.0.1:3000
+   - Network:      http://127.0.0.1:3000
+   - Environments: .env.local, .env
+   - Experiments (use with caution):
+     · serverActions
+
+ ✓ Starting...
+ ✓ Ready in 5s
+ ○ Compiling / ...
+ ✓ Compiled / in 14.9s (981 modules)
+ GET / 200 in 6402ms
+ GET / 200 in 1815ms
+ ○ Compiling /mugs ...
+ ✓ Compiled /mugs in 1347ms (1001 modules)
+ GET /mugs 200 in 2709ms
+ ○ Compiling /candles ...
+ ✓ Compiled /candles in 659ms (989 modules)
+ GET /candles 200 in 1842ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 808ms (1006 modules)
+ GET /login 200 in 1296ms
+ ○ Compiling /cart ...
+ ✓ Compiled /cart in 822ms (1010 modules)
+ GET /cart 200 in 1373ms
+ GET / 200 in 2073ms
+ GET / 200 in 2753ms
+ GET / 200 in 1593ms
+ ✓ Compiled in 3.3s (988 modules)
+ GET / 200 in 1326ms
+ GET / 200 in 1341ms
+ GET / 200 in 1536ms
+ GET / 200 in 3192ms
+ GET / 200 in 1701ms
+ GET / 200 in 2464ms
+ ✓ Compiled in 1876ms (289 modules)
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ GET / 200 in 2990ms
+ GET / 200 in 4740ms
+ ○ Compiling /admin/products ...
+ ✓ Compiled /admin/products in 1579ms (1013 modules)
+ GET /admin/products 307 in 2979ms
+ ✓ Compiled in 3.4s (997 modules)
+ ✓ Compiled in 649ms (298 modules)
+ ✓ Compiled in 447ms (298 modules)
+ ✓ Compiled in 489ms (298 modules)
+ ✓ Compiled in 441ms (298 modules)
+ ✓ Compiled in 1146ms (298 modules)
+ ✓ Compiled in 589ms (298 modules)
+ ✓ Compiled in 465ms (298 modules)
+ ✓ Compiled in 462ms (298 modules)
+ ✓ Compiled in 1311ms (298 modules)
+ ✓ Compiled in 637ms (298 modules)

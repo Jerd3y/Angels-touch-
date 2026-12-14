@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-label="Candles and ceramic mugs on a coastal shelf">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#F8F5EF"/>
+      <stop offset="1" stop-color="#EFE6D9"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCE9EA"/>
+      <stop offset="1" stop-color="#CFE0E2"/>
+    </linearGradient>
+    <linearGradient id="glassA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9CBCC2"/>
+      <stop offset="0.3" stop-color="#CFE3E6"/>
+      <stop offset="0.72" stop-color="#CFE3E6"/>
+      <stop offset="1" stop-color="#9CBCC2"/>
+    </linearGradient>
+    <linearGradient id="waxA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6FBFA"/>
+      <stop offset="1" stop-color="#DCEAE9"/>
+    </linearGradient>
+    <linearGradient id="glassB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D6C2A6"/>
+      <stop offset="0.3" stop-color="#F1E4D2"/>
+      <stop offset="0.72" stop-color="#F1E4D2"/>
+      <stop offset="1" stop-color="#D6C2A6"/>
+    </linearGradient>
+    <linearGradient id="waxB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBF4"/>
+      <stop offset="1" stop-color="#EFE3D0"/>
+    </linearGradient>
+    <linearGradient id="mugA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#DDBAB6"/>
+      <stop offset="0.28" stop-color="#F7E3E1"/>
+      <stop offset="0.72" stop-color="#F7E3E1"/>
+      <stop offset="1" stop-color="#DDBAB6"/>
+    </linearGradient>
+    <linearGradient id="mugB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E3143"/>
+      <stop offset="0.28" stop-color="#31485E"/>
+      <stop offset="0.72" stop-color="#31485E"/>
+      <stop offset="1" stop-color="#1E3143"/>
+    </linearGradient>
+    <radialGradient id="flameGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#FFC98A" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#FFC98A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blurHero" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <clipPath id="mugClipA"><path d="M1014 448 L1024 654 Q1026 686 1058 686 L1146 686 Q1178 686 1180 654 L1190 448 Z"/></clipPath>
+    <clipPath id="mugClipB"><path d="M1198 470 L1208 660 Q1210 690 1240 690 L1330 690 Q1360 690 1362 660 L1372 470 Z"/></clipPath>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#sky)"/>
+
+  <!-- soft coastal light -->
+  <g filter="url(#blurHero)" opacity="0.65">
+    <circle cx="1180" cy="220" r="220" fill="#DCE9EA"/>
+    <circle cx="760" cy="330" r="180" fill="#EEDFCB"/>
+    <circle cx="1320" cy="560" r="200" fill="#EBCFC9"/>
+    <circle cx="300" cy="180" r="240" fill="#FFFFFF"/>
+  </g>
+
+  <!-- distant sea line -->
+  <path d="M0 600 C240 566 420 626 640 606 C860 586 1080 646 1440 596 L1440 900 L0 900 Z" fill="url(#sea)" opacity="0.55"/>
+  <path d="M0 660 C260 630 460 686 700 664 C940 642 1160 700 1440 656 L1440 900 L0 900 Z" fill="#E8DCCB" opacity="0.65"/>
+
+  <!-- shelf -->
+  <rect x="0" y="700" width="1440" height="18" rx="9" fill="#D8C6B0"/>
+  <rect x="0" y="714" width="1440" height="186" fill="#F1E7DA"/>
+  <ellipse cx="900" cy="716" rx="330" ry="22" fill="#8B6B54" opacity="0.12"/>
+  <ellipse cx="1250" cy="716" rx="230" ry="20" fill="#8B6B54" opacity="0.12"/>
+
+  <!-- candle: tall amber vessel -->
+  <g>
+    <path d="M792 300 L792 664 Q792 700 828 700 L946 700 Q982 700 982 664 L982 300 Z" fill="url(#glassA)"/>
+    <ellipse cx="887" cy="300" rx="95" ry="24" fill="#9CBCC2" opacity="0.45"/>
+    <ellipse cx="887" cy="304" rx="84" ry="18" fill="#F6FBFA"/>
+    <path d="M806 336 L806 660 Q806 682 828 682 L946 682 Q968 682 968 660 L968 336 Z" fill="url(#waxA)"/>
+    <rect x="818" y="360" width="14" height="140" rx="7" fill="#FFFFFF" opacity="0.4"/>
+    <rect x="836" y="470" width="102" height="76" rx="8" fill="#FFFDF8" stroke="#DCEAE9" stroke-width="2"/>
+    <text x="887" y="502" font-family="Georgia,serif" font-size="15" fill="#263B50" text-anchor="middle">Ocean</text>
+    <text x="887" y="524" font-family="Georgia,serif" font-size="15" fill="#263B50" text-anchor="middle">Breeze</text>
+    <circle cx="887" cy="266" r="86" fill="url(#flameGlow)"/>
+    <rect x="884" y="288" width="6" height="30" rx="3" fill="#7A5A46"/>
+    <path d="M887 210 C914 243 914 276 887 284 C860 276 860 243 887 210 Z" fill="#F7B267"/>
+    <path d="M887 238 C902 259 902 275 887 279 C872 275 872 259 887 238 Z" fill="#FFE0A3"/>
+  </g>
+
+  <!-- candle: short cream vessel -->
+  <g>
+    <path d="M636 470 L636 672 Q636 700 664 700 L746 700 Q774 700 774 672 L774 470 Z" fill="url(#glassB)"/>
+    <ellipse cx="705" cy="470" rx="69" ry="18" fill="#D6C2A6" opacity="0.45"/>
+    <ellipse cx="705" cy="474" rx="60" ry="13" fill="#FFFBF4"/>
+    <path d="M648 500 L648 668 Q648 686 666 686 L744 686 Q762 686 762 668 L762 500 Z" fill="url(#waxB)"/>
+    <rect x="656" y="520" width="11" height="94" rx="5.5" fill="#FFFFFF" opacity="0.42"/>
+    <rect x="670" y="586" width="72" height="56" rx="7" fill="#FFFDF8" stroke="#EFE3D0" stroke-width="2"/>
+    <text x="706" y="612" font-family="Georgia,serif" font-size="12" fill="#263B50" text-anchor="middle">Vanilla</text>
+    <text x="706" y="630" font-family="Georgia,serif" font-size="12" fill="#263B50" text-anchor="middle">Dream</text>
+    <circle cx="705" cy="446" r="58" fill="url(#flameGlow)"/>
+    <rect x="702" y="460" width="6" height="24" rx="3" fill="#7A5A46"/>
+    <path d="M705 402 C724 425 724 450 705 456 C686 450 686 425 705 402 Z" fill="#F5A97F"/>
+  </g>
+
+  <!-- mug: blush with daisies -->
+  <g>
+    <ellipse cx="1100" cy="700" rx="140" ry="18" fill="#8B6B54" opacity="0.14"/>
+    <path d="M1186 496 C1262 490 1270 606 1186 606" fill="none" stroke="#DDBAB6" stroke-width="26" stroke-linecap="round"/>
+    <path d="M1186 496 C1256 492 1264 602 1186 602" fill="none" stroke="#F7E3E1" stroke-width="13" stroke-linecap="round"/>
+    <path d="M1014 448 L1024 654 Q1026 686 1058 686 L1146 686 Q1178 686 1180 654 L1190 448 Z" fill="url(#mugA)"/>
+    <ellipse cx="1102" cy="448" rx="88" ry="19" fill="#F0D4D1"/>
+    <ellipse cx="1102" cy="450" rx="76" ry="13" fill="#6B4B39"/>
+    <ellipse cx="1102" cy="454" rx="60" ry="8" fill="#FFFFFF" opacity="0.16"/>
+    <path d="M1036 474 L1044 630" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.22"/>
+    <g clip-path="url(#mugClipA)">
+      <g>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(0 1102 582)"/>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(60 1102 582)"/>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(120 1102 582)"/>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(180 1102 582)"/>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(240 1102 582)"/>
+        <ellipse cx="1102" cy="546" rx="13" ry="26" fill="#FFFDF8" stroke="#B07A72" stroke-width="3" transform="rotate(300 1102 582)"/>
+        <circle cx="1102" cy="582" r="20" fill="#E0A98F" stroke="#B07A72" stroke-width="3"/>
+        <path d="M1102 604 v34" stroke="#7E9B6E" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g stroke="#8B6B54" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.28">
+      <path d="M1074 400 c-14 -20 12 -30 2 -52"/>
+      <path d="M1110 390 c-14 -22 14 -32 4 -56"/>
+      <path d="M1146 400 c-14 -20 12 -30 2 -52"/>
+    </g>
+  </g>
+
+  <!-- mug: navy minimal -->
+  <g>
+    <ellipse cx="1280" cy="700" rx="120" ry="16" fill="#8B6B54" opacity="0.14"/>
+    <path d="M1368 516 C1436 510 1444 616 1368 616" fill="none" stroke="#1E3143" stroke-width="24" stroke-linecap="round"/>
+    <path d="M1368 516 C1432 512 1440 612 1368 612" fill="none" stroke="#31485E" stroke-width="12" stroke-linecap="round"/>
+    <path d="M1198 470 L1208 660 Q1210 690 1240 690 L1330 690 Q1360 690 1362 660 L1372 470 Z" fill="url(#mugB)"/>
+    <ellipse cx="1285" cy="470" rx="87" ry="19" fill="#3C566F"/>
+    <ellipse cx="1285" cy="472" rx="75" ry="13" fill="#5B4636"/>
+    <ellipse cx="1285" cy="476" rx="59" ry="8" fill="#FFFFFF" opacity="0.14"/>
+    <path d="M1218 496 L1226 636" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.16"/>
+    <g clip-path="url(#mugClipB)">
+      <g stroke="#E8DCCB" fill="none" stroke-linecap="round" stroke-width="3.5">
+        <path d="M1240 556 q45 -16 90 0"/>
+        <path d="M1240 580 h90"/>
+        <path d="M1240 604 q45 16 90 0"/>
+        <circle cx="1285" cy="580" r="7" fill="#C9A98C" stroke="none"/>
+      </g>
+    </g>
+    <g stroke="#8B6B54" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.26">
+      <path d="M1257 424 c-14 -20 12 -30 2 -52"/>
+      <path d="M1293 414 c-14 -22 14 -32 4 -56"/>
+      <path d="M1329 424 c-14 -20 12 -30 2 -52"/>
+    </g>
+  </g>
+</svg>

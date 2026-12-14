@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" width="1000" height="1250" role="img" aria-label="Hand-poured candles on a linen table">
+  <defs>
+    <linearGradient id="ab1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EFE6D9"/>
+    </linearGradient>
+    <linearGradient id="glass1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B3A7C9"/>
+      <stop offset="0.3" stop-color="#DCD4E8"/>
+      <stop offset="0.72" stop-color="#DCD4E8"/>
+      <stop offset="1" stop-color="#B3A7C9"/>
+    </linearGradient>
+    <radialGradient id="g1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFC98A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="b1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#ab1)"/>
+  <g filter="url(#b1)" opacity="0.6">
+    <circle cx="200" cy="240" r="220" fill="#E4DCEF"/>
+    <circle cx="820" cy="380" r="200" fill="#D6E8EA"/>
+    <circle cx="420" cy="1080" r="240" fill="#EEDFCB"/>
+  </g>
+  <path d="M0 900 C280 866 620 926 1000 884 L1000 1250 L0 1250 Z" fill="#E8DCCB" opacity="0.7"/>
+  <rect x="0" y="980" width="1000" height="14" fill="#D8C6B0" opacity="0.6"/>
+  <ellipse cx="500" cy="996" rx="300" ry="26" fill="#8B6B54" opacity="0.13"/>
+  <g>
+    <path d="M330 520 L330 950 Q330 984 364 984 L636 984 Q670 984 670 950 L670 520 Z" fill="url(#glass1)"/>
+    <ellipse cx="500" cy="520" rx="170" ry="38" fill="#B3A7C9" opacity="0.4"/>
+    <ellipse cx="500" cy="526" rx="152" ry="30" fill="#FAF7FD"/>
+    <path d="M350 566 L350 946 Q350 966 372 966 L628 966 Q650 966 650 946 L650 566 Z" fill="#EFE9F5"/>
+    <rect x="372" y="600" width="24" height="220" rx="12" fill="#FFFFFF" opacity="0.4"/>
+    <rect x="396" y="700" width="208" height="140" rx="14" fill="#FFFDF8" stroke="#E6DEEF" stroke-width="3"/>
+    <text x="500" y="760" font-family="Georgia,serif" font-size="30" fill="#263B50" text-anchor="middle">Lavender Calm</text>
+    <text x="500" y="800" font-family="Helvetica,Arial,sans-serif" font-size="15" letter-spacing="4" fill="#8B6B54" text-anchor="middle">HERBAL</text>
+    <circle cx="500" cy="452" r="150" fill="url(#g1)"/>
+    <rect x="495" y="490" width="10" height="46" rx="5" fill="#7A5A46"/>
+    <path d="M500 350 C546 406 546 466 500 480 C454 466 454 406 500 350 Z" fill="#F0A6C0"/>
+    <path d="M500 404 C524 440 524 470 500 478 C476 470 476 440 500 404 Z" fill="#FFE0EC"/>
+  </g>
+  <g>
+    <path d="M196 690 L196 940 Q196 966 222 966 L360 966 Q386 966 386 940 L386 690 Z" fill="#DCC9B2"/>
+    <ellipse cx="291" cy="690" rx="95" ry="24" fill="#B49C81" opacity="0.4"/>
+    <ellipse cx="291" cy="695" rx="84" ry="19" fill="#FBF3E9"/>
+    <rect x="212" y="740" width="158" height="200" rx="8" fill="#F3E7D8"/>
+    <rect x="230" y="790" width="122" height="96" rx="10" fill="#FFFDF8" stroke="#E8DAC8" stroke-width="3"/>
+    <text x="291" y="832" font-family="Georgia,serif" font-size="20" fill="#263B50" text-anchor="middle">Sandalwood</text>
+    <text x="291" y="860" font-family="Helvetica,Arial,sans-serif" font-size="12" letter-spacing="3" fill="#8B6B54" text-anchor="middle">WOODY</text>
+    <circle cx="291" cy="646" r="86" fill="url(#g1)"/>
+    <rect x="287" y="672" width="8" height="30" rx="4" fill="#7A5A46"/>
+    <path d="M291 578 C320 616 320 654 291 664 C262 654 262 616 291 578 Z" fill="#F3A15C"/>
+  </g>
+  <text x="500" y="1140" font-family="Georgia,serif" font-size="40" fill="#263B50" text-anchor="middle">Poured by hand</text>
+  <text x="500" y="1186" font-family="Helvetica,Arial,sans-serif" font-size="18" letter-spacing="6" fill="#8B6B54" text-anchor="middle">SOY WAX · COTTON WICK</text>
+</svg>

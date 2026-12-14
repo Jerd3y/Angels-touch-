@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" width="1000" height="1250" role="img" aria-label="Ceramic mugs on a morning table">
+  <defs>
+    <linearGradient id="ab2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F6EFE8"/>
+    </linearGradient>
+    <linearGradient id="mugx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E8DCCB"/>
+      <stop offset="0.28" stop-color="#FDF8F1"/>
+      <stop offset="0.72" stop-color="#FDF8F1"/>
+      <stop offset="1" stop-color="#E8DCCB"/>
+    </linearGradient>
+    <filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>
+    <clipPath id="clipx"><path d="M292 500 L304 900 Q306 936 344 936 L520 936 Q558 936 560 900 L572 500 Z"/></clipPath>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#ab2)"/>
+  <g filter="url(#b2)" opacity="0.6">
+    <circle cx="240" cy="300" r="230" fill="#EEDFCB"/>
+    <circle cx="800" cy="300" r="200" fill="#E3EAE0"/>
+    <circle cx="500" cy="1120" r="240" fill="#F0DEDB"/>
+  </g>
+  <path d="M0 880 C300 846 640 906 1000 864 L1000 1250 L0 1250 Z" fill="#E8DCCB" opacity="0.7"/>
+  <rect x="0" y="960" width="1000" height="14" fill="#D8C6B0" opacity="0.6"/>
+  <ellipse cx="440" cy="978" rx="290" ry="26" fill="#8B6B54" opacity="0.13"/>
+
+  <g>
+    <ellipse cx="430" cy="980" rx="230" ry="40" fill="#FFFDF8" stroke="#E8DCCB" stroke-width="4"/>
+    <path d="M566 560 C668 552 678 740 566 740" fill="none" stroke="#E8DCCB" stroke-width="34" stroke-linecap="round"/>
+    <path d="M566 560 C660 554 670 736 566 736" fill="none" stroke="#FDF8F1" stroke-width="18" stroke-linecap="round"/>
+    <path d="M292 500 L304 900 Q306 936 344 936 L520 936 Q558 936 560 900 L572 500 Z" fill="url(#mugx)"/>
+    <ellipse cx="432" cy="500" rx="140" ry="30" fill="#F6ECDC"/>
+    <ellipse cx="432" cy="504" rx="120" ry="22" fill="#6B4B39"/>
+    <ellipse cx="432" cy="510" rx="96" ry="13" fill="#FFFFFF" opacity="0.16"/>
+    <path d="M324 540 L334 860" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" opacity="0.28"/>
+    <g clip-path="url(#clipx)">
+      <g>
+        <path d="M372 700 L368 664 L404 686 Z" fill="#FFFDF8" stroke="#8B6B54" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M492 700 L496 664 L460 686 Z" fill="#FFFDF8" stroke="#8B6B54" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse cx="432" cy="756" rx="76" ry="66" fill="#FFFDF8" stroke="#8B6B54" stroke-width="6"/>
+        <path d="M396 746 q12 -16 24 0" stroke="#8B6B54" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M468 746 q-12 -16 -24 0" stroke="#8B6B54" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M432 772 l-12 -10 h24 Z" fill="#EBCFC9"/>
+        <path d="M432 772 v12" stroke="#8B6B54" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="392" cy="774" rx="16" ry="9" fill="#EBCFC9" opacity="0.6"/>
+        <ellipse cx="472" cy="774" rx="16" ry="9" fill="#EBCFC9" opacity="0.6"/>
+      </g>
+    </g>
+    <g stroke="#8B6B54" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.26">
+      <path d="M398 420 c-18 -26 16 -40 2 -66"/>
+      <path d="M442 408 c-18 -28 18 -42 4 -70"/>
+      <path d="M486 420 c-18 -26 16 -40 2 -66"/>
+    </g>
+  </g>
+
+  <g>
+    <ellipse cx="756" cy="960" rx="150" ry="24" fill="#8B6B54" opacity="0.13"/>
+    <path d="M848 700 C912 694 920 830 848 830" fill="none" stroke="#DDBAB6" stroke-width="24" stroke-linecap="round"/>
+    <path d="M848 700 C906 696 914 826 848 826" fill="none" stroke="#F7E3E1" stroke-width="12" stroke-linecap="round"/>
+    <path d="M664 646 L672 908 Q674 942 704 942 L826 942 Q856 942 858 908 L866 646 Z" fill="#F7E3E1"/>
+    <ellipse cx="765" cy="646" rx="101" ry="24" fill="#F0D4D1"/>
+    <ellipse cx="765" cy="650" rx="86" ry="17" fill="#6B4B39"/>
+    <path d="M686 682 L694 884" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.24"/>
+  </g>
+
+  <text x="500" y="1140" font-family="Georgia,serif" font-size="40" fill="#263B50" text-anchor="middle">Glazed by hand</text>
+  <text x="500" y="1186" font-family="Helvetica,Arial,sans-serif" font-size="18" letter-spacing="6" fill="#8B6B54" text-anchor="middle">STONEWARE · 300–400 ML</text>
+</svg>
