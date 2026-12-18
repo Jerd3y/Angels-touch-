@@ -74,12 +74,16 @@ export function LoginForm({ next }: { next?: string }) {
         {pending ? 'Signing in…' : 'Log in'}
       </button>
 
+      {next === '/admin' || next?.startsWith('/admin/') ? (
+        <Link href="/login" className="block text-center text-sm text-coffee hover:underline">Customer login</Link>
+      ) : (
       <p className="text-sm text-center text-warmgray">
         New here?{' '}
         <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="text-coffee hover:underline">
           Create an account
         </Link>
       </p>
+      )}
     </form>
   );
 }

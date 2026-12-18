@@ -54,6 +54,9 @@ async function loginActionImpl(_prev: AuthState, formData: FormData): Promise<Au
     return { error: 'That account is currently blocked. Please contact us.' };
   }
 
+  if ((next === '/admin' || next.startsWith('/admin/')) && user.role !== 'admin') {
+    return { error: 'This is a customer account. Use your administrator email to continue.' };
+  }
   await createSession(user.id);
   redirect(next || (user.role === 'admin' ? '/admin' : '/'));
 }
@@ -130,7 +133,7 @@ async function registerActionImpl(_prev: AuthState, formData: FormData): Promise
 export const loginAction = withPerf('action:auth.login', loginActionImpl);
 export const registerAction = withPerf('action:auth.register', registerActionImpl);
 
-export async function logoutAction(): Promise<void> {
+export async function logoutAction(form?: FormData): Promise<void> {
   await destroySession();
-  redirect('/');
+  redirect(form?.get('switchAdmin') === 'yes' ? '/login?next=/admin' : '/');
 }

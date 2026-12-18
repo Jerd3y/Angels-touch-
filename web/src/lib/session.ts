@@ -64,7 +64,7 @@ export async function requireUser(next = '/account/profile'): Promise<User> {
 export async function requireAdmin(): Promise<User> {
   const user = await getCurrentUser();
   if (!user) redirect('/login?next=/admin');
-  if (user.role !== 'admin') redirect('/');
+  if (user.role !== 'admin') redirect('/login?next=/admin');
   return user;
 }
 

@@ -2,12 +2,13 @@ import { redirect } from 'next/navigation';
 import { Flame } from 'lucide-react';
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/LoginForm';
+import { logoutAction } from '@/lib/actions/auth';
 import { getCurrentUser } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Log in' };
 
 function safeNext(value: string | undefined): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('://')) return '';
+  if (typeof value !== 'string' || /[\\\u0000-\u001f]/.test(value) || !value.startsWith('/') || value.startsWith('//') || value.includes('://')) return '';
   return value;
 }
 
@@ -20,6 +21,18 @@ export default async function LoginPage({
   const next = safeNext(rawNext);
   const user = await getCurrentUser();
 
+  const admin = next === '/admin' || next.startsWith('/admin/');
+  if (admin && user && user.role !== 'admin') {
+    return (
+      <section className="shell py-20 text-center">
+        <h1 className="font-display text-3xl">Administrator access required</h1>
+        <p className="lede my-5">You’re signed in with a customer account. Switch to your administrator account to manage the shop.</p>
+        <form action={logoutAction}><button className="btn btn-primary">Sign out and switch accounts</button>
+          <input type="hidden" name="switchAdmin" value="yes" />
+        </form>
+      </section>
+    );
+  }
   if (user) redirect(next || (user.role === 'admin' ? '/admin' : '/account/profile'));
 
   return (
@@ -30,35 +43,14 @@ export default async function LoginPage({
             <Flame className="h-6 w-6" />
           </span>
           <p className="eyebrow mt-6">Welcome back</p>
-          <h1 className="font-display mt-3 text-3xl sm:text-4xl">Log in to your account</h1>
-          <p className="lede mt-3">Track orders, keep your details, and check out faster.</p>
+          <h1 className="font-display mt-3 text-3xl sm:text-4xl">{admin ? 'Admin sign in' : 'Log in to your account'}</h1>
+          <p className="lede mt-3">{admin ? 'Use your administrator email and password to manage the shop.' : 'Track orders, keep your details, and check out faster.'}</p>
         </div>
 
         <div className="mt-9 rounded-xl border border-beige/90 bg-cream p-7 shadow-soft sm:p-9">
           <LoginForm next={next || undefined} />
         </div>
 
-        <div className="mt-6 rounded-xl border border-beige/80 bg-ivory/70 p-6">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-coffee">Demo accounts</p>
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-warmgray">Customer</dt>
-              <dd className="text-right">
-                <code className="text-xs">demo@angelstouch.test</code>
-                <br />
-                <code className="text-xs">Demo@1234</code>
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-warmgray">Administrator</dt>
-              <dd className="text-right">
-                <code className="text-xs">admin@angelstouch.test</code>
-                <br />
-                <code className="text-xs">Admin@123</code>
-              </dd>
-            </div>
-          </dl>
-        </div>
       </div>
     </section>
   );

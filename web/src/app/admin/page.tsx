@@ -11,6 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { requireAdmin } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { money, orderStatusBadge, productImageUrl, stockLabel } from '@/lib/format';
 import { ORDER_STATUSES } from '@/lib/constants';
@@ -28,6 +29,7 @@ function dayKey(date: Date): string {
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdmin();
   const since = new Date();
   since.setDate(since.getDate() - 13);
   const sinceStart = startOfDay(since);
