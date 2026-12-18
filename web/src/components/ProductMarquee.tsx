@@ -1,42 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ProductMarqueeCard } from './ProductMarqueeCard';
 import { useWishlist } from './useWishlist';
 import type { CarouselProductItem } from './carouselItem';
 
 type Direction = 'left' | 'right';
-
-/** Must match the marquee duration in globals.css. */
-const DURATION_SECONDS = 55;
-/** Cards shown at once on desktop; drives repeats and the button step. */
-const PER_VIEW = 4;
-
-/**
- * Infinite CSS marquee for one collection. The product sequence is repeated
- * until one half of the track covers the viewport several times over, then
- * rendered twice, so the ±50% loop point lands on the same picture with no
- * visible jump. Two rules keep the motion honest: reduced motion means no
- * auto-play (the viewport scrolls by hand), and a Play/Pause button gives
- * every shopper a firm stop. Hover or keyboard focus pauses the motion for
- * as long as the pointer or focus stays in the section.
- *
- * The prev/next buttons shift the animation phase instead of scrolling, so
- * they never fight the keyframes. `touch-pan-x` lets a swipe travel on
- * touch screens without stealing the vertical page scroll; scroll-snap is
- * deliberately avoided because the browser can fight a shopper's drag.
- *
- * The duplicate half is inert and `aria-hidden`: assistive tech and the
- * tab order only ever meet each product once.
- */
-
-function repeatsFor(items: CarouselProductItem[]): number {
-  if (!items.length) return 1;
-  // One half must be at least three viewports wide, so a very wide screen
-  // never reaches the seam mid-loop.
-  return Math.max(1, Math.ceil((PER_VIEW * 3) / items.length));
-}
 
 export function ProductMarquee({
   items,
@@ -47,54 +17,132 @@ export function ProductMarquee({
   direction: Direction;
   label: string;
 }) {
+  // Leave enough room on both sides for a full swipe, even with a short catalog.
   const sequence = useMemo(() => {
-    const copies = repeatsFor(items);
-    const out: CarouselProductItem[] = [];
-    for (let copy = 0; copy < copies; copy += 1) out.push(...items);
-    return out;
+    const repeats = Math.ceil(8 / Math.max(1, items.length));
+    return Array.from({ length: repeats }, () => items).flat();
   }, [items]);
-
   const { ids, toggle } = useWishlist();
+  const viewport = useRef<HTMLDivElement>(null);
+  const holdUntil = useRef(0);
+  const touching = useRef(false);
+  const hovering = useRef(false);
+  const paused = useRef(false);
+  const [stopped, setStopped] = useState(false);
 
-  const [paused, setPaused] = useState(false);
-  const [phaseShift, setPhaseShift] = useState(0);
+  useEffect(() => {
+    const el = viewport.current;
+    const track = el?.firstElementChild;
+    if (!el || !track || !sequence.length) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = () => {
+      paused.current = motion.matches;
+      setStopped(motion.matches);
+    };
+    preference();
+    motion.addEventListener('change', preference);
 
-  // One page of cards as a fraction of the loop, expressed in seconds so it
-  // can be applied as a negative animation delay.
-  const pageSeconds = sequence.length ? (DURATION_SECONDS * PER_VIEW) / sequence.length : 0;
+    // Keep repeated cards tappable, but expose only one set of tab stops.
+    track.querySelectorAll<HTMLElement>('[data-copy] a, [data-copy] button').forEach(node => {
+      node.tabIndex = -1;
+    });
+
+    let width = 0;
+    let frame = 0;
+    let previous = 0;
+    let remainder = 0;
+    let visible = false;
+    const resize = new ResizeObserver(() => {
+      const next = track.getBoundingClientRect().width / 3;
+      if (next && next !== width) {
+        el.scrollLeft = width ? el.scrollLeft * next / width : next;
+        width = next;
+      }
+    });
+    resize.observe(track);
+
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const elapsed = Math.min(50, now - previous);
+      previous = now;
+      if (!width || touching.current || hovering.current || now < holdUntil.current ||
+          el.matches(':focus-visible') || el.querySelector(':focus-visible')) return;
+
+      // Recenter on an identical copy only after native swipe momentum ends.
+      let x = el.scrollLeft;
+      if (x < width / 2) x += width;
+      else if (x > width * 1.5) x -= width;
+      if (!paused.current) {
+        // Carry fractional pixels across frames for high-refresh phone screens.
+        remainder += (direction === 'left' ? 1 : -1) * elapsed * 0.038;
+        const pixels = Math.trunc(remainder);
+        remainder -= pixels;
+        x += pixels;
+      }
+      if (x !== el.scrollLeft) el.scrollLeft = x;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return;
+      visible = entry.isIntersecting;
+      if (visible) frame = requestAnimationFrame(tick);
+      else cancelAnimationFrame(frame);
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      resize.disconnect();
+      motion.removeEventListener('change', preference);
+    };
+  }, [direction, sequence.length]);
+
+  function release() {
+    touching.current = false;
+    holdUntil.current = performance.now() + 1800;
+  }
 
   function step(dir: 1 | -1) {
-    // Advancing the phase moves the track forward in its travel direction:
-    // leftward for mugs, rightward for candles. Both are "the next page".
-    setPhaseShift((current) => current - dir * pageSeconds);
+    const el = viewport.current;
+    const card = el?.querySelector('[data-card]');
+    if (!el || !card) return;
+    const stride = card.getBoundingClientRect().width;
+    const count = Math.max(1, Math.min(4, Math.floor(el.clientWidth / stride)));
+    release();
+    el.scrollBy({
+      left: dir * stride * count,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }
 
   return (
     <div className="relative mt-12">
       <div
+        ref={viewport}
         role="group"
         aria-roledescription="carousel"
         aria-label={label}
         tabIndex={0}
-        className="at-marquee no-scrollbar touch-pan-x focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
+        onPointerEnter={event => { hovering.current = event.pointerType === 'mouse'; }}
+        onPointerLeave={() => { hovering.current = false; }}
+        onTouchStart={() => { touching.current = true; hovering.current = false; }}
+        onTouchEnd={release}
+        onTouchCancel={release}
+        onWheel={release}
+        onScroll={() => {
+          const now = performance.now();
+          if (now < holdUntil.current) holdUntil.current = Math.max(holdUntil.current, now + 250);
+        }}
+        className="at-marquee no-scrollbar focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
       >
-        <div
-          className={`at-marquee-track ${direction === 'left' ? 'at-marquee-left' : 'at-marquee-right'}`}
-          style={{
-            animationDelay: `${phaseShift}s`,
-            ...(paused ? { animationPlayState: 'paused' as const } : null),
-          }}
-        >
-          {[false, true].map((duplicate) => (
-            <div
-              key={duplicate ? 'dup' : 'orig'}
-              aria-hidden={duplicate || undefined}
-              inert={duplicate || undefined}
-              className="flex shrink-0"
-            >
+        <div className="at-marquee-track">
+          {[0, 1, 2].map(copy => (
+            <div key={copy} className="flex shrink-0">
               {sequence.map((item, index) => (
                 <div
-                  key={`${duplicate ? 'd' : 'o'}-${item.id}-${index}`}
+                  key={`${item.id}-${index}`}
+                  data-card=""
+                  data-copy={copy !== 1 || index >= items.length ? '' : undefined}
+                  aria-hidden={copy !== 1 || index >= items.length || undefined}
                   className="w-[82vw] shrink-0 pr-6 sm:w-[46vw] lg:w-[min(23vw,19rem)] xl:w-[min(22vw,20rem)]"
                 >
                   <ProductMarqueeCard item={item} saved={ids.includes(item.id)} onToggle={toggle} />
@@ -127,12 +175,15 @@ export function ProductMarquee({
       <div className="mt-7 flex items-center justify-center">
         <button
           type="button"
-          onClick={() => setPaused((value) => !value)}
-          aria-pressed={paused}
-          aria-label={paused ? `Play ${label.toLowerCase()} animation` : `Pause ${label.toLowerCase()} animation`}
+          onClick={() => {
+            paused.current = !paused.current;
+            setStopped(paused.current);
+          }}
+          aria-pressed={stopped}
+          aria-label={stopped ? `Play ${label.toLowerCase()} animation` : `Pause ${label.toLowerCase()} animation`}
           className="inline-flex items-center gap-2 rounded-full border border-sand/80 bg-paper px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-navy shadow-soft transition hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
         >
-          {paused ? (
+          {stopped ? (
             <>
               <Play className="h-3.5 w-3.5" aria-hidden /> Play
             </>

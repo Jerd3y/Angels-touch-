@@ -917,37 +917,17 @@ body { overflow-x: hidden; overflow-x: clip; }
   animation: at-card-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* ── Infinite marquee carousels (mugs ←, candles →) ─────────────
-   Two identical halves make one loop. The track is exactly twice
-   the sequence wide, so translating by 50% returns to the same
-   picture with no visible jump. Cards keep a right margin instead
-   of a flex gap, so the 50% point stays exact at the seam. */
+/* Native swipes and autoplay share the same scroll position. */
 .at-marquee {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+  touch-action: pan-x pan-y pinch-zoom;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
 }
 .at-marquee-track {
   display: flex;
   width: max-content;
-  will-change: transform;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .at-marquee-left  { animation: at-marquee-left 55s linear infinite; }
-  .at-marquee-right { animation: at-marquee-right 55s linear infinite; }
-  .at-marquee:hover .at-marquee-track,
-  .at-marquee:focus-within .at-marquee-track { animation-play-state: paused; }
-}
-@keyframes at-marquee-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@keyframes at-marquee-right {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
-}
-/* Reduced motion: no auto-play. The viewport scrolls by hand. */
-@media (prefers-reduced-motion: reduce) {
-  .at-marquee { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .at-marquee-track { animation: none; will-change: auto; }
 }
