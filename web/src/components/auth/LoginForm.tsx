@@ -1,24 +1,20 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { loginAction, type AuthState } from '@/lib/actions/auth';
 
-const initialState: AuthState = {};
-
-export function LoginForm({ next }: { next?: string }) {
-  const [state, formAction, pending] = useActionState(loginAction, initialState);
+export function LoginForm({ next, error }: { next?: string; error?: string }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action="/api/login" method="post" className="mt-6 space-y-5" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
 
-      {state.error ? (
+      {error ? (
         <div className="alert alert-error" role="alert">
           <AlertCircle className="w-4 h-4 shrink-0" />
-          <p>{state.error}</p>
+          <p>{error}</p>
         </div>
       ) : null}
 
@@ -70,8 +66,8 @@ export function LoginForm({ next }: { next?: string }) {
         <span>Keep me signed in on this device</span>
       </label>
 
-      <button type="submit" className="btn btn-primary btn-block" disabled={pending}>
-        {pending ? 'Signing in…' : 'Log in'}
+      <button type="submit" className="btn btn-primary btn-block">
+        Log in
       </button>
 
       {next === '/admin' || next?.startsWith('/admin/') ? (

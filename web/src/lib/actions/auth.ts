@@ -14,51 +14,11 @@ export type AuthState = {
   redirectTo?: string;
 };
 
-// A real bcrypt hash so a missing account costs the same time as a wrong password.
-const DUMMY_HASH = '$2b$12$i57fsR44Acp.LJwm9DW3w.ImYbXZ7VRzI1MAsUs6dswRiKXcB/60O';
-
 function safeNext(value: FormDataEntryValue | null): string {
   const next = typeof value === 'string' ? value : '';
   if (!next.startsWith('/') || next.startsWith('//') || next.includes('://') || next.includes('..')) return '';
   if (/[\\\u0000-\u001f]/.test(next)) return '';
   return next;
-}
-
-async function loginActionImpl(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  const password = String(formData.get('password') ?? '');
-  const next = safeNext(formData.get('next'));
-
-  if (!email || !password) {
-    return { error: 'Please enter your email and password.' };
-  }
-  if (email.length > 160 || password.length > 200) {
-    return { error: 'Those details do not match an account. Please try again.' };
-  }
-
-  const ip = await requestIp();
-  const perIp = hitRateLimit(`login-ip:${ip}`, 20, 10 * 60 * 1000);
-  if (!perIp.allowed) return { error: tooManyAttempts(perIp.retryAfter) };
-
-  const perEmail = hitRateLimit(`login-email:${email}`, 5, 15 * 60 * 1000);
-  if (!perEmail.allowed) return { error: tooManyAttempts(perEmail.retryAfter) };
-
-  const user = await prisma.user.findUnique({ where: { email } });
-  const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-
-  if (!user || !passwordMatches) {
-    return { error: 'Those details do not match an account. Please try again.' };
-  }
-
-  if (user.status !== 'active') {
-    return { error: 'That account is currently blocked. Please contact us.' };
-  }
-
-  if ((next === '/admin' || next.startsWith('/admin/')) && user.role !== 'admin') {
-    return { error: 'This is a customer account. Use your administrator email to continue.' };
-  }
-  await createSession(user.id);
-  redirect(next || (user.role === 'admin' ? '/admin' : '/'));
 }
 
 async function registerActionImpl(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -130,7 +90,6 @@ async function registerActionImpl(_prev: AuthState, formData: FormData): Promise
   return { success: true, redirectTo: next || '/account/profile' };
 }
 
-export const loginAction = withPerf('action:auth.login', loginActionImpl);
 export const registerAction = withPerf('action:auth.register', registerActionImpl);
 
 export async function logoutAction(form?: FormData): Promise<void> {

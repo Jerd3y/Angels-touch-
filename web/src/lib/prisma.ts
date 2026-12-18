@@ -5,7 +5,14 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 const logQueries = process.env.PERF_LOG === '1';
 
 function createClient(): PrismaClient {
+  const url = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
+  const db = url && /^postgres(ql)?:\/\//.test(url) ? new URL(url) : null;
+  if (db && process.env.VERCEL) {
+    db.searchParams.set('connection_limit', '2');
+    db.searchParams.set('pool_timeout', '15');
+  }
   const client = new PrismaClient({
+    ...(db ? { datasourceUrl: db.toString() } : {}),
     log: logQueries
       ? [{ emit: 'event', level: 'query' }]
       : process.env.NODE_ENV === 'development'

@@ -12,12 +12,21 @@ function safeNext(value: string | undefined): string {
   return value;
 }
 
+const messages = new Map([
+  ['missing', 'Please enter your email and password.'],
+  ['invalid', 'Those details do not match an account. Please try again.'],
+  ['limit', 'Too many sign-in attempts. Please wait 15 minutes and try again.'],
+  ['blocked', 'That account is currently blocked. Please contact us.'],
+  ['customer', 'This is a customer account. Use your administrator email to continue.'],
+  ['unavailable', 'Sign-in is temporarily unavailable. Please try again in a moment.'],
+]);
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next: rawNext } = await searchParams;
+  const { next: rawNext, error } = await searchParams;
   const next = safeNext(rawNext);
   const user = await getCurrentUser();
 
@@ -48,7 +57,7 @@ export default async function LoginPage({
         </div>
 
         <div className="mt-9 rounded-xl border border-beige/90 bg-cream p-7 shadow-soft sm:p-9">
-          <LoginForm next={next || undefined} />
+          <LoginForm error={messages.get(error ?? '')} next={next || undefined} />
         </div>
 
       </div>
