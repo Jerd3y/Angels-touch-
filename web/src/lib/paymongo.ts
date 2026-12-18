@@ -27,7 +27,11 @@ function secretKey(): string {
 
 export function paymongoStatus(): PaymongoStatus {
   const key = secretKey();
-  if (!key) return { configured: false, mode: 'test' };
+  if (!/^sk_(test|live)_\S+$/.test(key) || !process.env.PAYMONGO_WEBHOOK_SECRET?.trim() ||
+      (process.env.VERCEL_ENV === 'production' && !key.startsWith('sk_live_')) ||
+      (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' && key.startsWith('sk_live_'))) {
+    return { configured: false, mode: 'test' };
+  }
   return { configured: true, mode: key.startsWith('sk_live_') ? 'live' : 'test' };
 }
 
@@ -92,7 +96,7 @@ export async function createCheckoutSession(
           },
         },
       }),
-      cache: 'no-store',
+      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
     console.error('[paymongo] Checkout session request failed', error);
@@ -107,26 +111,35 @@ export async function createCheckoutSession(
     | null;
 
   if (!response.ok) {
-    const detail = payload?.errors?.[0]?.detail ?? `HTTP ${response.status}`;
+    const detail = response.status;
     console.error('[paymongo] Checkout session rejected', detail);
     throw new PaymongoError('The payment provider rejected this checkout. Please try again.');
   }
 
   const id = String(payload?.data?.id ?? '');
   const url = String(payload?.data?.attributes?.checkout_url ?? '');
-  if (!id || !url) throw new PaymongoError('The payment provider did not return a checkout link.');
+  if (!id || !validCheckoutUrl(url)) throw new PaymongoError('The payment provider did not return a checkout link.');
 
   return { id, url };
 }
 
-export type PaymongoPayment = { id: string; status: string; amount: number };
-export type PaymongoSession = { id: string; referenceNumber: string | null; payments: PaymongoPayment[] };
+export function validCheckoutUrl(value: string) {
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
+      (u.hostname === 'paymongo.com' || u.hostname.endsWith('.paymongo.com'));
+  } catch { return false; }
+}
+
+export type PaymongoPayment = { id: string; status: string; amount: number; currency: string };
+export type PaymongoSession = { id: string; url: string; status: string; live?: boolean; referenceNumber: string | null; payments: PaymongoPayment[] };
 
 type SessionPayload = {
   id?: string;
   attributes?: {
+    checkout_url?: string; status?: string; livemode?: boolean;
     reference_number?: string | null;
-    payments?: { id?: string; attributes?: { status?: string; amount?: number } }[];
+    payments?: { id?: string; attributes?: { status?: string; amount?: number; currency?: string } }[];
   };
 };
 
@@ -135,12 +148,14 @@ function readSession(payload: SessionPayload | null | undefined): PaymongoSessio
   const payments = Array.isArray(payload.attributes?.payments) ? payload.attributes!.payments! : [];
   return {
     id: String(payload.id),
+    url: payload.attributes?.checkout_url ?? '', status: payload.attributes?.status ?? '', live: payload.attributes?.livemode,
     referenceNumber: payload.attributes?.reference_number ?? null,
     payments: payments
       .filter((payment) => payment?.id)
       .map((payment) => ({
         id: String(payment.id),
         status: String(payment.attributes?.status ?? ''),
+        currency: payment.attributes?.currency ?? '',
         amount: Number(payment.attributes?.amount ?? 0),
       })),
   };
@@ -152,7 +167,7 @@ export async function retrieveCheckoutSession(id: string): Promise<PaymongoSessi
 
   const response = await fetch(`${API_BASE}/v1/checkout_sessions/${encodeURIComponent(id)}`, {
     headers: { Authorization: authHeader(key) },
-    cache: 'no-store',
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000),
   });
   const payload = (await response.json().catch(() => null)) as { data?: SessionPayload } | null;
 
@@ -192,11 +207,11 @@ export function verifyPaymongoSignature(
   }
 
   const timestamp = parts.get('t');
-  if (!timestamp) return false;
+  if (!timestamp || !/^\d{10}$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
   const expected = createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');
 
-  for (const name of ['te', 'li']) {
+  for (const name of [paymongoStatus().mode === 'live' ? 'li' : 'te']) {
     const signature = parts.get(name);
     if (!signature) continue;
     const a = Buffer.from(expected, 'utf8');

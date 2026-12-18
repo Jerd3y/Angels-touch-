@@ -4,24 +4,22 @@
  * the state from the provider when a webhook has not arrived yet.
  */
 
-import { headers } from 'next/headers';
+import { notifyPayment } from './payment-mail';
 import { prisma } from './prisma';
 import {
   PaymongoError,
   createCheckoutSession,
   paidPaymentOf,
   retrieveCheckoutSession,
-  sessionIsPaid,
+  paymongoStatus, validCheckoutUrl, type PaymongoSession,
 } from './paymongo';
 
 export async function siteOrigin(): Promise<string> {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '');
-  if (configured) return configured;
+  if (configured && /^https:\/\//.test(configured)) return new URL(configured).origin;
 
-  const list = await headers();
-  const host = list.get('x-forwarded-host') ?? list.get('host') ?? 'localhost:3000';
-  const proto = list.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
-  return `${proto}://${host}`;
+  return process.env.VERCEL_ENV === 'production' ? 'https://angels-touch-kappa.vercel.app'
+    : process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:3000';
 }
 
 function toCentavos(amount: number | string | { toString(): string }): number {
@@ -46,8 +44,8 @@ export async function startOnlinePayment(
   if (order.paymentMethod !== 'online') {
     return { ok: false, message: 'This order is not set up for online payment.' };
   }
-  if (order.paymentStatus === 'paid') {
-    return { ok: false, message: 'This order is already paid.' };
+  if (!paymongoStatus().configured || !['awaiting_payment', 'failed'].includes(order.paymentStatus)) {
+    return { ok: false, message: 'This payment is closed.' };
   }
   if (order.status === 'cancelled') {
     return { ok: false, message: 'This order was cancelled, so payment is no longer needed.' };
@@ -72,6 +70,14 @@ export async function startOnlinePayment(
   }
 
   try {
+    if (order.paymentSessionId) {
+      const prior = await retrieveCheckoutSession(order.paymentSessionId);
+      if (prior.id !== order.paymentSessionId || prior.referenceNumber !== orderNumber || paidPaymentOf(prior)) {
+        return { ok: false, message: 'Please refresh your order status.' };
+      }
+      if (prior.status === 'active' && validCheckoutUrl(prior.url)) return { ok: true, url: prior.url };
+      if (prior.status !== 'expired') return { ok: false, message: 'Check your payment with the studio.' };
+    }
     const session = await createCheckoutSession({
       orderNumber: order.orderNumber,
       items,
@@ -81,8 +87,8 @@ export async function startOnlinePayment(
       customer: { name: order.fullName, email: order.email, phone: order.phone },
     });
 
-    await prisma.order.update({
-      where: { id: order.id },
+    const saved = await prisma.order.updateMany({
+      where: { id: order.id, paymentStatus: order.paymentStatus, paymentSessionId: order.paymentSessionId, status: { not: 'cancelled' } },
       data: {
         paymentProvider: 'paymongo',
         paymentSessionId: session.id,
@@ -90,6 +96,7 @@ export async function startOnlinePayment(
       },
     });
 
+    if (!saved.count) return { ok: false, message: 'Please refresh your order.' };
     return { ok: true, url: session.url };
   } catch (error) {
     const message =
@@ -99,112 +106,58 @@ export async function startOnlinePayment(
   }
 }
 
-/** Mark an online order as paid. Safe to call twice; the second call does nothing. */
-export async function markOrderPaid(
-  orderId: number,
-  paymentId: string | null,
-  sessionId: string | null,
-): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    const current = await tx.order.findUnique({
-      where: { id: orderId },
-      select: { id: true, paymentStatus: true, status: true },
-    });
-    if (!current) return false;
-    if (current.paymentStatus === 'paid') return false;
+/** Both callbacks and browser returns use a fresh, authenticated provider lookup. */
+async function settle(orderId: number, session: PaymongoSession) {
+  const payment = paidPaymentOf(session);
+  if (!payment?.id || payment.currency !== 'PHP' || !Number.isSafeInteger(payment.amount) || payment.amount <= 0 ||
+      (session.live !== undefined && session.live !== (paymongoStatus().mode === 'live'))) return false;
 
-    await tx.order.update({
-      where: { id: current.id },
-      data: {
-        paymentStatus: 'paid',
-        paidAt: new Date(),
-        ...(sessionId ? { paymentSessionId: sessionId } : {}),
-        ...(paymentId ? { paymentReference: `PM-${paymentId}`.slice(0, 40) } : {}),
-      },
+  const number = await prisma.$transaction(async tx => {
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order || order.paymentProvider !== 'paymongo' || order.paymentMethod !== 'online' ||
+        order.paymentSessionId !== session.id || order.orderNumber !== session.referenceNumber ||
+        payment.amount !== toCentavos(order.total) || order.status === 'cancelled' ||
+        !['awaiting_payment', 'failed'].includes(order.paymentStatus)) return null;
+    const result = await tx.order.updateMany({
+      where: { id: orderId, paymentSessionId: session.id, paymentStatus: order.paymentStatus,
+        status: { not: 'cancelled' }, total: order.total },
+      data: { paymentStatus: 'paid', paidAt: new Date(), paymentReference: 'PM-' + payment.id },
     });
-
-    await tx.paymentEvent.create({
-      data: {
-        orderId: current.id,
-        fromStatus: current.paymentStatus,
-        toStatus: 'paid',
-        note: paymentId ? `Online payment confirmed (${paymentId}).` : 'Online payment confirmed.',
-      },
-    });
-
-    await tx.orderStatusHistory.create({
-      data: {
-        orderId: current.id,
-        status: current.status,
-        note: 'Payment received online. The studio is preparing your order.',
-      },
-    });
-
-    return true;
+    if (!result.count) return null;
+    await tx.paymentEvent.create({ data: { orderId, fromStatus: order.paymentStatus,
+      toStatus: 'paid', note: 'Payment verified with PayMongo.' } });
+    await tx.orderStatusHistory.create({ data: { orderId, status: order.status, note: 'Online payment received.' } });
+    return order.orderNumber;
   });
+  if (number) await notifyPayment(number);
+  return Boolean(number);
 }
 
-/**
- * Ask PayMongo for the session state and mark the order paid if it is.
- * This is the fallback for a missing or delayed webhook.
- */
 export async function syncOnlinePayment(order: {
-  id: number;
-  paymentMethod: string;
-  paymentStatus: string;
-  paymentSessionId: string | null;
+  id: number; paymentMethod: string; paymentStatus: string; paymentSessionId: string | null;
 }): Promise<boolean> {
-  if (order.paymentMethod !== 'online') return false;
-  if (order.paymentStatus === 'paid') return false;
-  if (!order.paymentSessionId) return false;
-
+  if (!paymongoStatus().configured || order.paymentMethod !== 'online' ||
+      !['awaiting_payment', 'failed'].includes(order.paymentStatus) || !order.paymentSessionId) return false;
   try {
-    const session = await retrieveCheckoutSession(order.paymentSessionId);
-    if (!sessionIsPaid(session)) return false;
-    const payment = paidPaymentOf(session);
-    return await markOrderPaid(order.id, payment?.id ?? null, order.paymentSessionId);
-  } catch (error) {
-    console.error('[paymongo] Could not sync the payment state', order.id, error);
+    return await settle(order.id, await retrieveCheckoutSession(order.paymentSessionId));
+  } catch {
+    console.error('[paymongo] Could not verify payment', order.id);
     return false;
   }
 }
 
-/** Payload from a `checkout_session.payment.paid` webhook. */
-export async function handleCheckoutSessionPaid(payload: unknown): Promise<void> {
-  const session = payload as
-    | {
-        id?: string;
-        attributes?: {
-          reference_number?: string | null;
-          payments?: { id?: string; attributes?: { status?: string; amount?: number } }[];
-        };
-      }
-    | null;
-
-  const sessionId = String(session?.id ?? '');
-  const reference = String(session?.attributes?.reference_number ?? '');
-  if (!sessionId && !reference) return;
-
-  const order = await prisma.order.findFirst({
-    where: {
-      OR: [
-        ...(sessionId ? [{ paymentSessionId: sessionId }] : []),
-        ...(reference ? [{ orderNumber: reference }] : []),
-      ],
-    },
-  });
-
+export async function handleCheckoutSessionPaid(payload: unknown) {
+  const id = (payload as { id?: unknown } | null)?.id;
+  if (typeof id !== 'string' || !id.startsWith('cs_')) throw new Error('Missing session');
+  const order = await prisma.order.findUnique({ where: { paymentSessionId: id } });
   if (!order || order.paymentMethod !== 'online') return;
-  if (order.paymentStatus === 'paid') return;
-
-  const payments = Array.isArray(session?.attributes?.payments) ? session!.attributes!.payments! : [];
-  const paid = payments.find((payment) => payment?.attributes?.status === 'paid');
-
-  const amount = Number(paid?.attributes?.amount ?? 0);
-  if (amount > 0 && amount !== toCentavos(order.total)) {
-    console.error('[paymongo] Webhook amount does not match the order', order.orderNumber, amount);
+  if (order.paymentStatus === 'paid') {
+    await notifyPayment(order.orderNumber);
     return;
   }
-
-  await markOrderPaid(order.id, paid?.id ? String(paid.id) : null, sessionId || order.paymentSessionId);
+  if (order.paymentStatus === 'refunded') return;
+  if (!await settle(order.id, await retrieveCheckoutSession(id))) {
+    const current = await prisma.order.findUnique({ where: { id: order.id } });
+    if (current?.paymentStatus !== 'paid') throw new Error('Payment requires verification');
+  }
 }

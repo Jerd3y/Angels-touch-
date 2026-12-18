@@ -1,3 +1,4 @@
+import { emailReady } from '@/lib/payment-mail';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CheckoutForm } from '@/components/CheckoutForm';
@@ -57,6 +58,8 @@ export default async function CheckoutPage() {
             }}
             gcash={gcashDetails()}
             online={paymongoStatus().configured}
+            total={money(totals.total)}
+            receipts={emailReady()}
           />
         </div>
 

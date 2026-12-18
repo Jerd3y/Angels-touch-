@@ -95,4 +95,8 @@ async function placeOrderImpl(_prev: CheckoutState, formData: FormData): Promise
   redirect(`/order-confirmation?order=${encodeURIComponent(result.orderNumber)}`);
 }
 
-export const placeOrderAction = withPerf('action:checkout.place', placeOrderImpl);
+const submitOrder = withPerf('action:checkout.place', placeOrderImpl);
+
+export async function placeOrderAction(state: CheckoutState, formData: FormData) {
+  return submitOrder(state, formData);
+}

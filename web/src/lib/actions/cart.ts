@@ -128,7 +128,11 @@ async function clearCartImpl(): Promise<void> {
   redirect('/cart');
 }
 
-export const addToCartAction = withPerf('action:cart.add', addToCartImpl);
-export const updateCartAction = withPerf('action:cart.update', updateCartImpl);
-export const removeCartAction = withPerf('action:cart.remove', removeCartImpl);
-export const clearCartAction = withPerf('action:cart.clear', clearCartImpl);
+const timedaddToCartImpl = withPerf('action:cart.add', addToCartImpl);
+export async function addToCartAction(formData: FormData) { return timedaddToCartImpl(formData); }
+const timedupdateCartImpl = withPerf('action:cart.update', updateCartImpl);
+export async function updateCartAction(formData: FormData) { return timedupdateCartImpl(formData); }
+const timedremoveCartImpl = withPerf('action:cart.remove', removeCartImpl);
+export async function removeCartAction(formData: FormData) { return timedremoveCartImpl(formData); }
+const timedclearCartImpl = withPerf('action:cart.clear', clearCartImpl);
+export async function clearCartAction() { return timedclearCartImpl(); }

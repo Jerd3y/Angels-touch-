@@ -1,5 +1,6 @@
 'use server';
 
+import { notifyPayment } from '../payment-mail';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '../prisma';
@@ -264,6 +265,8 @@ export async function reviewPaymentAction(formData: FormData): Promise<void> {
         return 'rejected';
       }
 
+      // Hosted payments can only be verified through PayMongo.
+      if (order.payment_method === 'online' || order.status === 'cancelled') return 'error';
       // approve
       if (order.payment_status === 'paid') return 'already-paid';
       if (order.payment_status === 'refunded') return 'refunded';
@@ -326,9 +329,18 @@ export async function reviewPaymentAction(formData: FormData): Promise<void> {
     redirect(`${back}?payment=error`);
   }
 
+  if (result === 'approved') await notifyPayment(orderNumber);
   revalidatePath('/admin/orders');
   revalidatePath(back);
   revalidatePath('/admin');
   revalidatePath('/account/orders');
   redirect(`${back}?payment=${result}`);
+}
+
+export async function retryReceiptAction(form: FormData) {
+  const admin = await requireAdmin();
+  const number = text(form, 'order_number');
+  if (!number || !hitRateLimit('receipt:' + admin.id, 6, 60000).allowed) return;
+  await notifyPayment(number);
+  revalidatePath('/admin/orders/' + encodeURIComponent(number));
 }

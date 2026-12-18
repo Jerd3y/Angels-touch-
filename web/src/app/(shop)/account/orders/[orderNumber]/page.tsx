@@ -198,7 +198,7 @@ export default async function AccountOrderDetailsPage({
                   {paymentStatusLabel(order.paymentStatus)}
                 </span>
               </div>
-              {order.paymentStatus === 'paid' ? (
+              {order.paymentStatus === 'refunded' || order.status === 'cancelled' ? <p className="mt-3">This payment is closed.</p> : order.paymentStatus === 'paid' ? (
                 <p className="mt-4 text-sm text-warmgray">
                   Your payment was received{order.paidAt ? ` on ${formatDate(order.paidAt, true)}` : ''}. Thank you.
                 </p>
@@ -207,12 +207,11 @@ export default async function AccountOrderDetailsPage({
                   <p className="mt-4 text-sm text-warmgray">
                     The payment for this order is not complete yet. Pay now and we will start packing it.
                   </p>
-                  <Link
-                    href={`/pay/${encodeURIComponent(order.orderNumber)}`}
-                    className="btn btn-primary btn-sm mt-4"
-                  >
-                    Complete payment
-                  </Link>
+                  {order.userId === user.id && (
+                    <form method="post" action={`/pay/${encodeURIComponent(order.orderNumber)}`}>
+                      <button type="submit" className="btn btn-primary btn-sm mt-4">Continue to PayMongo</button>
+                    </form>
+                  )}
                 </>
               )}
             </section>

@@ -1,11 +1,12 @@
 import { handleCheckoutSessionPaid } from '@/lib/online-payments';
-import { verifyPaymongoSignature } from '@/lib/paymongo';
+import { paymongoStatus, verifyPaymongoSignature } from '@/lib/paymongo';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type WebhookEnvelope = {
   data?: {
+    livemode?: boolean;
     type?: string;
     attributes?: {
       type?: string;
@@ -24,7 +25,7 @@ type WebhookEnvelope = {
  */
 export async function POST(request: Request) {
   const secret = (process.env.PAYMONGO_WEBHOOK_SECRET ?? '').trim();
-  if (!secret) {
+  if (!secret || !paymongoStatus().configured) {
     return Json({ error: 'Webhook is not configured.' }, 503);
   }
 
@@ -41,15 +42,17 @@ export async function POST(request: Request) {
     return Json({ error: 'Invalid JSON.' }, 400);
   }
 
+  const live = event?.data?.attributes?.livemode ?? event?.data?.livemode;
+  if (live !== (paymongoStatus().mode === 'live')) return Json({ error: 'Mode mismatch.' }, 400);
   const type = event.data?.attributes?.type ?? event.data?.type ?? '';
   const session = event.data?.attributes?.data ?? event.data?.data;
 
   if (type === 'checkout_session.payment.paid') {
     try {
       await handleCheckoutSessionPaid(session);
-    } catch (error) {
+    } catch {
       // A 500 makes PayMongo retry the delivery later.
-      console.error('[paymongo] Webhook handling failed', error);
+      console.error('[paymongo] Webhook handling failed');
       return Json({ error: 'Could not record the payment.' }, 500);
     }
   }

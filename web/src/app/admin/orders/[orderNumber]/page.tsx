@@ -16,7 +16,9 @@ import {
 } from '@/lib/format';
 import { ORDER_STATUSES } from '@/lib/constants';
 import { addOrderNoteAction, updateOrderStatusAction } from '@/lib/actions/admin';
-import { reviewPaymentAction } from '@/lib/actions/payments';
+import { emailReady, sentNote, ownerNote, receiptDraft } from '@/lib/payment-mail';
+import { requireAdmin } from '@/lib/session';
+import { reviewPaymentAction, retryReceiptAction } from '@/lib/actions/payments';
 
 export const metadata: Metadata = { title: 'Order details · Admin' };
 
@@ -27,6 +29,7 @@ export default async function AdminOrderDetailsPage({
   params: Promise<{ orderNumber: string }>;
   searchParams: Promise<{ saved?: string; notice?: string; payment?: string }>;
 }) {
+  await requireAdmin();
   const { orderNumber } = await params;
   const { saved, notice, payment } = await searchParams;
 
@@ -61,6 +64,12 @@ export default async function AdminOrderDetailsPage({
 
   if (!order) redirect('/admin/orders?notice=missing');
 
+  const draft = receiptDraft(order);
+  const notices = order.paymentStatus === 'paid' ? await prisma.paymentEvent.findMany({
+    where: { orderId: order.id, actorId: null, note: { in: [sentNote, ownerNote] } }, select: { note: true },
+  }) : [];
+  const mailed = notices.some(n => n.note === sentNote);
+  const alertPending = !!process.env.PAYMENT_ALERT_EMAIL && !notices.some(n => n.note === ownerNote);
   const paymentFlash =
     payment === 'approved'
       ? { tone: 'success' as const, message: 'Payment marked as paid and logged in the audit trail.' }
@@ -425,6 +434,21 @@ export default async function AdminOrderDetailsPage({
                 </form>
               )}
 
+              {order.paymentStatus === 'paid' && (
+                <div className="mt-5 rounded-2xl bg-sage-soft p-4 text-sm">
+                  <h3 className="flex items-center gap-2 font-medium text-navy"><Mail size={16} /> Payment receipt</h3>
+                  <p className="mt-2 break-all">{order.email}</p>
+                  <p className="mt-1 text-warmgray">{order.paymentMethod === 'online' ? 'PayMongo handles the customer receipt.' :
+                    mailed ? 'The email service accepted the receipt.' : emailReady() ? 'Receipt delivery is unconfirmed.' : 'Automatic email is off. Open a draft to send this receipt yourself.'}</p>
+                  {emailReady() && (alertPending || (!mailed && order.paymentMethod !== 'online')) && (
+                    <form action={retryReceiptAction}>
+                      <input type="hidden" name="order_number" value={order.orderNumber} />
+                      <button className="btn btn-outline btn-sm mt-3">Retry pending emails</button>
+                    </form>
+                  )}
+                  {draft && <a className="btn btn-outline btn-sm mt-3" href={draft}>Open email draft</a>}
+                </div>
+              )}
               {order.paymentEvents.length ? (
                 <div className="mt-5 border-t border-beige/70 pt-4">
                   <p className="text-[11px] uppercase tracking-[0.16em] text-coffee">Audit trail</p>

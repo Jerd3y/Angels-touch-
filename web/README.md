@@ -87,8 +87,8 @@ delivery only. That payment is **manual**: customers send money in the GCash app
 and upload a screenshot. No GCash merchant API keys are needed, and the app never
 asks for a customer's MPIN, OTP or password.
 
-Leave `PAYMONGO_SECRET_KEY` empty to hide the **Pay online now** option. When it
-is set, checkout creates a PayMongo Checkout Session and sends the customer to
+Leave `PAYMONGO_SECRET_KEY` empty to hide the **Pay online now** option. When both the key and webhook secret
+are set for the correct environment, checkout creates a PayMongo Checkout Session and sends the customer to
 PayMongo's page. PayMongo then calls `POST /api/payments/paymongo`; the app checks
 the `Paymongo-Signature` header with `PAYMONGO_WEBHOOK_SECRET` before it marks the
 order paid. Card data never reaches this server.
@@ -182,3 +182,11 @@ Only products with status `active` appear in the storefront.
 - Admin pages are `noindex`, and all admin server actions call `requireAdmin()`.
 - See `SECURITY.md` for the hardening notes, the audit findings and the
   remaining recommendations.
+
+## Payment confirmations
+
+Use a separate test database and PayMongo test credentials in staging. Production on Vercel accepts only live keys. Set NEXT_PUBLIC_SITE_URL to the shop origin. Register checkout_session.payment.paid at https://angels-touch-kappa.vercel.app/api/payments/paymongo in production and save PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET as server-only variables. Redeploy after changes. Never commit credentials.
+
+PayMongo sends hosted checkout receipts. For optional cash and manual GCash receipts, configure RESEND_API_KEY and RECEIPT_FROM_EMAIL (a bare address on a verified sending domain) in production. PAYMENT_ALERT_EMAIL is optional and enables separate shop notifications for confirmed payments. No customer address, phone number, or proof image is included in shop alerts.
+
+After payment, open Admin → Orders → order details. Check the audit trail for email service acceptance. This does not guarantee inbox delivery. Retry outstanding messages or open a draft to send manually. If a payment arrived on a cancelled order, reconcile it with the provider before further action. Recording a refund in the shop does not transfer funds.

@@ -70,7 +70,7 @@ export default async function OrderConfirmationPage({
         <h1 className="font-display text-4xl sm:text-5xl mt-3">Thank you, {order.fullName.split(' ')[0]}.</h1>
         <p className="lede mt-4">
           Your order <span className="font-medium text-navy">{order.orderNumber}</span> is in.{' '}
-          {order.paymentMethod === 'gcash'
+          {order.paymentStatus === 'paid' ? 'Payment received. Thank you.' : order.paymentMethod === 'gcash'
             ? 'Send your GCash payment and upload the receipt so we can pack it.'
             : order.paymentMethod === 'online'
               ? 'Finish the online payment on the secure page so we can pack it.'
@@ -151,11 +151,11 @@ export default async function OrderConfirmationPage({
                 </span>
               </div>
 
-              {order.paymentStatus === 'paid' ? (
+              {order.paymentStatus === 'refunded' || order.status === 'cancelled' ? <p className="mt-3">This payment is closed.</p> : order.paymentStatus === 'paid' ? (
                 <div className="alert alert-success mt-4" role="status">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <p>
-                    Payment received through PayMongo. Thank you — we are preparing your order. A receipt was sent to{' '}
+                    Payment confirmed by PayMongo. Check your inbox or spam folder for the receipt at{' '}
                     {order.email}.
                   </p>
                 </div>
@@ -170,12 +170,11 @@ export default async function OrderConfirmationPage({
                           ? 'Online payment is switched off right now. Please contact the studio to arrange payment.'
                           : 'The payment has not been completed yet. Finish it on the secure payment page and your order is confirmed right away.'}
                   </p>
-                  <Link
-                    href={`/pay/${encodeURIComponent(order.orderNumber)}`}
-                    className="btn btn-primary mt-5"
-                  >
-                    Complete payment
-                  </Link>
+                  {order.userId === user.id && (
+                    <form method="post" action={`/pay/${encodeURIComponent(order.orderNumber)}`}>
+                      <button type="submit" className="btn btn-primary mt-5">Continue to PayMongo</button>
+                    </form>
+                  )}
                   <p className="hint mt-3">
                     If money already left your account, wait a minute and reload this page.
                   </p>
@@ -228,7 +227,7 @@ export default async function OrderConfirmationPage({
         <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-32">
           <div className="card p-6">
             <h2 className="font-display text-xl">What happens next?</h2>
-            {order.paymentMethod === 'gcash' ? (
+            {order.paymentStatus === 'paid' ? <p className="mt-4 text-sm">Your payment is confirmed. Track your order in your account.</p> : order.paymentMethod === 'gcash' ? (
               <ul className="mt-4 space-y-3 text-sm text-warmgray">
                 <li>1. Send the total to our GCash number.</li>
                 <li>2. Upload the GCash receipt with its reference number.</li>

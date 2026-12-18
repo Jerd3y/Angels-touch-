@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Check, Info, Loader2, MapPin } from 'lucide-react';
+import { Check, Banknote, Wallet, CreditCard, Mail, LockKeyhole, ArrowRight, Loader2, MapPin } from 'lucide-react';
 import { placeOrderAction, type CheckoutState } from '@/lib/actions/checkout';
 import type { GcashDetails } from '@/lib/payments';
 
@@ -12,19 +12,10 @@ const QUICK_NOTES = ['Call upon arrival', 'Leave at the gate', 'This is a gift',
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
 
-const PAYMENT_COPY: Record<Method, { title: string; note: string }> = {
-  online: {
-    title: 'What happens next',
-    note: 'You go to a secure PayMongo page and pay with GCash, Maya, a card or QR Ph. The studio packs your order as soon as the payment is confirmed.',
-  },
-  gcash: {
-    title: 'What happens next',
-    note: 'The next screen shows our GCash number and your reference. Send the total, then upload the receipt. We check it before packing.',
-  },
-  cod: {
-    title: 'What happens next',
-    note: 'No payment is taken online. We call to confirm, then the rider collects the exact amount in cash at your door.',
-  },
+const options = {
+  online: { icon: CreditCard, name: 'Pay online', detail: 'Choose your method on PayMongo’s checkout page.' },
+  gcash: { icon: Wallet, name: 'GCash transfer', detail: 'Transfer after ordering and upload your receipt for review.' },
+  cod: { icon: Banknote, name: 'Cash on delivery', detail: 'Pay the rider in cash when your order arrives.' },
 };
 
 function FieldTick({ show }: { show: boolean }) {
@@ -36,10 +27,14 @@ export function CheckoutForm({
   defaults,
   gcash,
   online,
+  total,
+  receipts,
 }: {
   defaults: { fullName: string; email: string; phone: string };
   gcash: GcashDetails;
   online: boolean;
+  total: string;
+  receipts: boolean;
 }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrderAction, {});
   const available: Method[] = [...(online ? (['online'] as Method[]) : []), ...(gcash.configured ? (['gcash'] as Method[]) : []), 'cod'];
@@ -282,67 +277,54 @@ export function CheckoutForm({
         <p className="hint">Tap a suggestion or write your own. You can use both.</p>
       </div>
 
-      <fieldset className="mt-7">
-        <legend className="label">Payment method</legend>
-        <div className="mt-3 grid gap-3">
-          {available.map((value) => {
-            const isSelected = method === value;
+      <fieldset className="mt-8 min-w-0 border-t border-sand pt-5">
+        <legend className="float-left mb-4 flex w-full items-center justify-between gap-3">
+          <span className="font-display text-2xl text-navy">Payment</span>
+          <span className="text-sm font-semibold tabular-nums text-navy">{total}</span>
+        </legend>
+        <div className="clear-both grid gap-3">
+          {available.map(value => {
+            const selected = method === value;
+            const { icon: Icon, name, detail } = options[value];
             return (
-              <label key={value} className={`payment-option ${isSelected ? 'is-selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value={value}
-                  className="checkbox mt-1"
-                  checked={isSelected}
-                  onChange={() => setMethod(value)}
-                />
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 font-medium">
-                    {value === 'online' ? 'Pay online now' : value === 'gcash' ? 'Pay with GCash' : 'Cash on Delivery'}
-                    {value === 'online' ? (
-                      <span className="badge bg-sage-soft text-moss border-sage/30 !px-2 !py-0.5 text-[9px]">Fastest</span>
-                    ) : value === 'gcash' ? (
-                      <span className="badge bg-sage-soft text-moss border-sage/30 !px-2 !py-0.5 text-[9px]">Pay online</span>
-                    ) : null}
-                  </span>
-                  <span className="mt-1 block text-sm text-warmgray">
-                    {value === 'online'
-                      ? 'Pay with GCash, Maya, a card or QR Ph on a secure page. Your order is confirmed as soon as the payment is received.'
-                      : value === 'gcash'
-                        ? 'Send your total to our GCash number, then upload the receipt. We verify it before packing.'
-                        : 'Pay the rider in cash when your parcel arrives. Nothing is charged online.'}
-                  </span>
+              <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-navy ${selected ? 'border-moss bg-sage-soft' : 'border-sand bg-paper hover:border-coffee'}`}>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${selected ? 'bg-navy text-white' : 'bg-cream text-navy'}`}>
+                  <Icon size={20} aria-hidden="true" />
                 </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-navy">{name}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-warmgray">{detail}</span>
+                  {value === 'online' && <span className="mt-3 flex flex-wrap gap-1.5">
+                    {['GCash', 'Maya', 'Card', 'QR Ph'].map(channel => (
+                      <span key={channel} className="rounded-md border border-sand bg-white px-2 py-1 text-xs font-semibold text-navy">{channel}</span>
+                    ))}
+                  </span>}
+                </span>
+                <input type="radio" name="payment_method" value={value} className="mt-1 h-5 w-5 shrink-0 accent-[#284e44]" checked={selected} onChange={() => setMethod(value)} />
               </label>
             );
           })}
         </div>
-        {errorFor('payment_method') ? <p className="error">{errorFor('payment_method')}</p> : null}
-        <div className="checkout-note mt-3 flex gap-2.5" key={method} aria-live="polite">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink" aria-hidden="true" />
-          <p>
-            <span className="font-medium text-navy">{PAYMENT_COPY[method].title}:</span> {PAYMENT_COPY[method].note}
-          </p>
+        {errorFor('payment_method') && <p role="alert" className="error">{errorFor('payment_method')}</p>}
+        <div className="mt-5 flex items-start gap-3 text-sm text-warmgray" aria-live="polite">
+          <Mail className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-medium text-navy">{method === 'online' || receipts ? 'Receipt email' : 'Order contact'}</p>
+            <p className="break-all">{emailOk ? details.email : 'Enter your email above'}</p>
+            <p className="mt-1 text-xs">{method === 'online' ? 'PayMongo emails your receipt after payment succeeds.' :
+              receipts ? 'We’ll email your receipt once the studio confirms payment.' : 'You can check payment status in My Orders.'}</p>
+          </div>
         </div>
       </fieldset>
-
-      <button type="submit" className="btn btn-primary btn-block mt-6" disabled={pending} aria-busy={pending || undefined}>
-        {pending ? (
-          <>
-            <span className="btn-spinner" aria-hidden="true" />
-            Placing order…
-          </>
-        ) : method === 'online' ? (
-          'Pay securely online'
-        ) : method === 'gcash' ? (
-          'Continue to GCash payment'
-        ) : (
-          'Place order'
-        )}
+      <button type="submit" className="btn btn-primary btn-block mt-6 gap-2" disabled={pending} aria-busy={pending}>
+        {pending ? <><Loader2 className="h-4 w-4 animate-spin" /> Placing order…</> :
+          <>{method === 'online' ? 'Continue to PayMongo' : method === 'gcash' ? 'Continue to GCash' : 'Place order'} <ArrowRight size={16} /></>}
       </button>
-
-      <p className="hint mt-3">Your details are used only for this delivery. Need help? Message the studio.</p>
+      <p className="mt-3 flex items-start justify-center gap-2 text-xs leading-5 text-warmgray">
+        <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        {method === 'online' ? 'Enter card details only on PayMongo. Never share your PIN or one-time code with the shop.' :
+          method === 'cod' ? 'Nothing is charged now. Have ' + total + ' ready at delivery.' : 'Check the recipient and total before transferring. Never send your PIN.'}
+      </p>
     </form>
   );
 }
